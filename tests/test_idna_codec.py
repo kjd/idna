@@ -139,6 +139,27 @@ class IDNACodecTests(unittest.TestCase):
         self.assertEqual(encoder.encode("a." * 126 + "a"), b"a." * 126)
         self.assertEqual(encoder.encode(".", True), b"a.")
 
+    def testIncrementalEncoderDomainLengthUpfront(self):
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        with self.assertRaises(idna.IDNAError):
+            encoder.encode("a" * 10_000, final=False)
+        self.assertEqual(encoder.getstate(), 0)
+        self.assertEqual(encoder.encode("example.org", True), b"example.org")
+
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        with self.assertRaises(idna.IDNAError):
+            encoder.encode("a." * 100_000, final=False)
+        self.assertEqual(encoder.getstate(), 0)
+
+    def testIncrementalEncoderFailedEncodeKeepsState(self):
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        self.assertEqual(encoder.encode("a." * 126 + "a"), b"a." * 126)
+        state = encoder.getstate()
+        with self.assertRaises(idna.IDNAError):
+            encoder.encode("b", True)
+        self.assertEqual(encoder.getstate(), state)
+        self.assertEqual(encoder.encode("", True), b"a")
+
     def testIncrementalDecoderDomainLength(self):
         for domain in (b"a." * 126 + b"a", b"a." * 127):
             self.assertEqual("".join(codecs.iterdecode((bytes([c]) for c in domain), CODEC_NAME)), idna.decode(domain))
