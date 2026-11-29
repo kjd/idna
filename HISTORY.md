@@ -3,6 +3,7 @@
 ## 3.21 (2026-XX-XX)
 
 - Raise the minimum supported Python version to 3.10
+- Improve codec handling of overlong input
 
 ## 3.20 (2026-09-17)
 
