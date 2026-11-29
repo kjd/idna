@@ -3,6 +3,8 @@
 ## 3.21 (2026-XX-XX)
 
 - Raise the minimum supported Python version to 3.10
+- Improve codec handling of overlong input
+- Classify A-labels with a leading Punycode delimiter consistently on Python 3.16
 
 ## 3.20 (2026-09-17)
 

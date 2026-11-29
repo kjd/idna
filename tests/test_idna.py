@@ -524,6 +524,9 @@ class IDNATests(unittest.TestCase):
                 with self.assertRaises(idna.IDNAError) as ctx:
                     idna.ulabel(label)
                 self.assertEqual(ctx.exception.code, "non_canonical_alabel")
+        with self.assertRaises(idna.IDNAError) as ctx:
+            idna.ulabel("xn---a!b")
+        self.assertEqual(ctx.exception.code, "invalid_alabel")
         self.assertRaises(idna.IDNAError, idna.alabel, "xn---bbk")
         self.assertRaises(idna.IDNAError, idna.encode, "xn---bbk.example")
         self.assertRaises(idna.IDNAError, idna.decode, "xn---bbk.example")
