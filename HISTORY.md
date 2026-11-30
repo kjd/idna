@@ -4,6 +4,9 @@
 
 - Raise the minimum supported Python version to 3.10
 - Improve codec handling of overlong input
+- Apply the Bidi Rule to every label of a domain that has a right-to-left
+  label in `encode()` and `decode()`, as RFC 5893 requires, so that
+  `encode("\u0645\u062b\u0627\u0644.123")` is rejected.
 
 ## 3.20 (2026-09-17)
 
