@@ -1,9 +1,16 @@
 # History
 
-## 3.21 (2026-XX-XX)
+## 3.21 (2026-12-XX)
 
 - Raise the minimum supported Python version to 3.10
 - Improve codec handling of overlong input
+- Faster validation of plain ASCII letter-digit-hyphen labels.
+- Clearer error messages when encode() or decode() is given an
+  input that is not a string or bytes.
+- Various documentation and tooling fixes.
+
+Thanks to Jon Bailey, zydo, and tony1233200 for contributions to this
+release.
 
 ## 3.20 (2026-09-17)
 
@@ -14,8 +21,8 @@
 
 ## 3.19 (2026-08-18)
 
-- Restore the `std3_rules` option, which had no effect since changes
-  to UTS #46 processing in Unicode 16. Note that `uts46_remap()`
+- Restore the std3_rules option, which had no effect since changes
+  to UTS #46 processing in Unicode 16. Note that uts46_remap()
   defaults to enabling STD3 rules, so direct callers will see input
   containing non-LDH ASCII characters rejected again.
 - Performance improvements to UTS #46 mapping, particularly for
@@ -23,18 +30,18 @@
 - Test on free-threaded CPython with the GIL disabled and document
   thread safety.
 - Expose the Unicode version of the generated tables as
-  `idna.unicode_version`, and show it in `idna --version`.
-- Add `code`, `text`, `codepoint` and `position` attributes to
-  `IDNAError` so that the failed rule and the offending character can
+  idna.unicode_version, and show it in idna --version.
+- Add code, text, codepoint and position attributes to
+  IDNAError so that the failed rule and the offending character can
   be identified without parsing the exception message.
-- The deprecated `transitional` argument to `encode()` and
-  `uts46_remap()` is now completely ignored, and gives a deprecation warning
+- The deprecated transitional argument to encode() and
+  uts46_remap() is now completely ignored, and gives a deprecation warning
   for the latter.
 - Reject A-labels that are not the canonical Punycode encoding of
   their U-label.
-- Fix CONTEXTJ violations raising `IDNAError` instead of
-  `InvalidCodepointContext`.
-- Consistently raise `IDNAError` for empty labels and non-ASCII bytes
+- Fix CONTEXTJ violations raising IDNAError instead of
+  InvalidCodepointContext.
+- Consistently raise IDNAError for empty labels and non-ASCII bytes
   passed to label helper functions and the incremental codec.
 - Add property-based tests, extended fuzzing targets, coverage
   measurement, and CI checks that the data tables match the generator
@@ -46,7 +53,7 @@ contributions to this release.
 
 ## 3.18 (2026-06-02)
 
-- When decoding a domain, add a `display` argument that will pass
+- When decoding a domain, add a display argument that will pass
   through invalid labels rather than raising an exception.
 
 ## 3.17 (2026-05-28)
@@ -60,8 +67,8 @@ contributions to this release.
 
 ## 3.16 (2026-05-22)
 
-- Add a command-line interface (`python -m idna`, also available as
-  the `idna` script). Encodes or decodes one or more domains supplied
+- Add a command-line interface (python -m idna, also available as
+  the idna script). Encodes or decodes one or more domains supplied
   as arguments or on standard input, with options to select A-label
   or U-label output and control error handling.
 - Raise the minimum supported Python version to 3.9
@@ -69,16 +76,16 @@ contributions to this release.
 
 ## 3.15 (2026-05-12)
 
-- Enforce DNS-length cap on individual labels early in `check_label`,
+- Enforce DNS-length cap on individual labels early in check_label,
   short-circuiting contextual-rule processing for oversized input
   while staying compatible with UTS 46 usage.
 - Tidy core helpers: hoist bidi category sets to module-level
   frozensets (avoiding per-codepoint list construction), simplify
-  length checks, and reuse the shared `_unicode_dots_re` from
-  `idna.core` in the codec module.
-- Use `raise ... from err` for proper exception chaining and
+  length checks, and reuse the shared _unicode_dots_re from
+  idna.core in the codec module.
+- Use raise ... from err for proper exception chaining and
   switch internal string formatting to f-strings.
-- Allow `flit_core` 4.x in the build backend.
+- Allow flit_core 4.x in the build backend.
 - Expand the ruff lint set (flake8-bugbear, flake8-simplify,
   pyupgrade, perflint) and apply the surfaced fixes; pin lint CI
   to Python 3.14.
