@@ -147,6 +147,10 @@ class IDNATests(unittest.TestCase):
         self.assertTrue(idna.check_bidi(r))
         self.assertTrue(idna.check_bidi(al))
         self.assertRaises(idna.IDNABidiError, idna.check_bidi, an)
+        self.assertTrue(idna.check_bidi(""))
+        with self.assertRaises(idna.IDNABidiError) as ctx:
+            idna.check_bidi("", check_ltr=True)
+        self.assertEqual(ctx.exception.code, "bidi_rule_1")
 
         # RFC 5893 Rule 2
         self.assertTrue(idna.check_bidi(r + al))

@@ -204,6 +204,8 @@ def check_bidi(label: str, check_ltr: bool = False) -> bool:
         return True
 
     # Bidi rule 1
+    if not label:
+        raise IDNABidiError("Empty label has no first codepoint of directionality L, R or AL", code="bidi_rule_1", text=label)
     direction = unicodedata.bidirectional(label[0])
     if direction in _bidi_rtl_first:
         rtl = True
