@@ -731,6 +731,23 @@ def uts46_remap(domain: str, std3_rules: bool = True, transitional: bool = False
     return unicodedata.normalize("NFC", "".join(output))
 
 
+def _check_bidi_domain(labels: list[str]) -> None:
+    """Apply the Bidi Rule (:rfc:`5893` section 2) to every label of a Bidi domain name.
+
+    A domain name that has at least one right-to-left label is a Bidi domain
+    name, and then all of its labels must satisfy the rule, including the
+    labels that only have left-to-right characters, such as ``0`` in
+    ``\u0621\u0661.0``. A-labels are checked in their U-label form.
+    """
+    ulabels = [
+        label[4:].encode("ascii").decode("punycode") if label[:4].lower() == "xn--" and label.isascii() else label
+        for label in labels
+    ]
+    if any(unicodedata.bidirectional(cp) in _bidi_rtl_categories for label in ulabels for cp in label):
+        for label in ulabels:
+            check_bidi(label, check_ltr=True)
+
+
 def encode(
     s: str | bytes | bytearray,
     strict: bool = False,
@@ -792,6 +809,7 @@ def encode(
             result.append(s)
         else:
             raise IDNAError("Empty label", code="empty_label")
+    _check_bidi_domain(labels)
     if trailing_dot:
         result.append(b"")
     s = b".".join(result)
@@ -864,6 +882,8 @@ def decode(
             result.append(u)
         else:
             raise IDNAError("Empty label", code="empty_label")
+    if not display:
+        _check_bidi_domain(result)
     if trailing_dot:
         result.append("")
     return ".".join(result)
