@@ -731,19 +731,21 @@ def uts46_remap(domain: str, std3_rules: bool = True, transitional: bool = False
     return unicodedata.normalize("NFC", "".join(output))
 
 
-def _check_bidi_domain(labels: list[str]) -> None:
-    """Apply the Bidi Rule (:rfc:`5893` section 2) to every label of a Bidi domain name.
+def _bidi_ulabel(label: str) -> str:
+    """Return an already validated label in U-label form."""
+    if label[:4].lower() == "xn--":
+        return label[4:].lower().encode("ascii").decode("punycode")
+    return label
 
-    A domain name that has at least one right-to-left label is a Bidi domain
-    name, and then all of its labels must satisfy the rule, including the
-    labels that only have left-to-right characters, such as ``0`` in
-    ``\u0621\u0661.0``. A-labels are checked in their U-label form.
-    """
-    ulabels = [
-        label[4:].encode("ascii").decode("punycode") if label[:4].lower() == "xn--" and label.isascii() else label
-        for label in labels
-    ]
-    if any(unicodedata.bidirectional(cp) in _bidi_rtl_categories for label in ulabels for cp in label):
+
+def _is_rtl_label(label: str) -> bool:
+    return not label.isascii() and any(unicodedata.bidirectional(cp) in _bidi_rtl_categories for cp in label)
+
+
+def _check_bidi_domain(labels: list[str]) -> None:
+    """Apply the Bidi Rule to every label of a Bidi domain name (:rfc:`5893` §2)."""
+    ulabels = [_bidi_ulabel(label) for label in labels]
+    if any(map(_is_rtl_label, ulabels)):
         for label in ulabels:
             check_bidi(label, check_ltr=True)
 

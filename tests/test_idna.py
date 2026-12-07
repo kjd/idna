@@ -203,6 +203,7 @@ class IDNATests(unittest.TestCase):
             "\u0645\u062b\u0627\u0644.1abc",
             "123.\u0645\u062b\u0627\u0644",
             "xn--mgbh0fb.123",
+            "XN--MGBH0FB.123",
         ):
             with self.subTest(domain=domain):
                 self.assertRaises(idna.IDNABidiError, idna.encode, domain)

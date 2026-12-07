@@ -199,6 +199,37 @@ class IDNACodecTests(unittest.TestCase):
         with self.assertRaises(idna.IDNAError):
             decoder.decode(b"aa", True)
 
+    def testIncrementalBidiDomain(self):
+        # RFC 5893 §2: a label that would break the Bidi Rule is held back
+        # until it is known whether a right-to-left label follows.
+        rtl = "مثال"
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        self.assertEqual(encoder.encode("abc.123."), b"abc.")
+        self.assertEqual(encoder.encode("com", True), b"123.com")
+        encoder.reset()
+        self.assertEqual(encoder.encode("123."), b"")
+        with self.assertRaises(idna.IDNABidiError):
+            encoder.encode(rtl + ".")
+        encoder.reset()
+        self.assertEqual(encoder.encode(rtl + ".com."), b"xn--mgbh0fb.com.")
+        state = encoder.getstate()
+        encoder.reset()
+        encoder.setstate(state)
+        with self.assertRaises(idna.IDNABidiError):
+            encoder.encode("123", True)
+
+        decoder = codecs.getincrementaldecoder(CODEC_NAME)()
+        self.assertEqual(decoder.decode(b"123."), "")
+        with self.assertRaises(idna.IDNABidiError):
+            decoder.decode(b"xn--mgbh0fb.")
+        decoder.reset()
+        self.assertEqual(decoder.decode(b"xn--mgbh0fb."), rtl + ".")
+        state = decoder.getstate()
+        decoder.reset()
+        decoder.setstate(state)
+        with self.assertRaises(idna.IDNABidiError):
+            decoder.decode(b"123", True)
+
 
 if __name__ == "__main__":
     unittest.main()
