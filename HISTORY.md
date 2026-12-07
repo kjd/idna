@@ -1,5 +1,10 @@
 # History
 
+## 3.22 (2026-XX-XX)
+
+- Apply the Bidi Rule to every label of a domain name with a
+  right-to-left label.
+
 ## 3.21 (2026-12-03)
 
 - Raise the minimum supported Python version to 3.10

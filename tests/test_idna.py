@@ -191,6 +191,32 @@ class IDNATests(unittest.TestCase):
         self.assertTrue(idna.check_bidi(la + en + nsm + nsm, check_ltr=True))
         self.assertRaises(idna.IDNABidiError, idna.check_bidi, la + cs, check_ltr=True)
 
+    def test_encode_bidi_domain(self):
+        # RFC 5893 section 2: once a domain has a right-to-left label, every
+        # label has to satisfy the Bidi Rule, also the left-to-right ones.
+        self.assertEqual(idna.encode("\u0645\u062b\u0627\u0644.com"), b"xn--mgbh0fb.com")
+        self.assertEqual(idna.encode("\u0645\u062b\u0627\u0644.xn--mgbh0fb"), b"xn--mgbh0fb.xn--mgbh0fb")
+        self.assertEqual(idna.encode("abc.123"), b"abc.123")
+        self.assertEqual(idna.encode("\u0645\u062b\u0627\u0644.com."), b"xn--mgbh0fb.com.")
+        for domain in (
+            "\u0645\u062b\u0627\u0644.123",
+            "\u0645\u062b\u0627\u0644.1abc",
+            "123.\u0645\u062b\u0627\u0644",
+            "xn--mgbh0fb.123",
+            "XN--MGBH0FB.123",
+        ):
+            with self.subTest(domain=domain):
+                self.assertRaises(idna.IDNABidiError, idna.encode, domain)
+
+    def test_decode_bidi_domain(self):
+        self.assertEqual(idna.decode("xn--mgbh0fb.com"), "\u0645\u062b\u0627\u0644.com")
+        self.assertEqual(idna.decode("abc.123"), "abc.123")
+        for domain in ("xn--mgbh0fb.123", "123.xn--mgbh0fb", "xn--mgbh0fb.1abc"):
+            with self.subTest(domain=domain):
+                self.assertRaises(idna.IDNABidiError, idna.decode, domain)
+        # display mode keeps whatever it can show
+        self.assertEqual(idna.decode("xn--mgbh0fb.123", display=True), "\u0645\u062b\u0627\u0644.123")
+
     def test_check_initial_combiner(self):
         m = "\u0300"
         a = "\u0061"
