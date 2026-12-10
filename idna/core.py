@@ -739,6 +739,25 @@ def uts46_remap(domain: str, std3_rules: bool = True, transitional: bool = False
     return unicodedata.normalize("NFC", "".join(output))
 
 
+def _bidi_ulabel(label: str) -> str:
+    """Return an already validated label in U-label form."""
+    if label[:4].lower() == "xn--":
+        return label[4:].lower().encode("ascii").decode("punycode")
+    return label
+
+
+def _is_rtl_label(label: str) -> bool:
+    return not label.isascii() and any(unicodedata.bidirectional(cp) in _bidi_rtl_categories for cp in label)
+
+
+def _check_bidi_domain(labels: list[str]) -> None:
+    """Apply the Bidi Rule to every label of a Bidi domain name (:rfc:`5893` §2)."""
+    ulabels = [_bidi_ulabel(label) for label in labels]
+    if any(map(_is_rtl_label, ulabels)):
+        for label in ulabels:
+            check_bidi(label, check_ltr=True)
+
+
 def encode(
     s: str | bytes | bytearray,
     strict: bool = False,
@@ -800,6 +819,7 @@ def encode(
             result.append(s)
         else:
             raise IDNAError("Empty label", code="empty_label")
+    _check_bidi_domain(labels)
     if trailing_dot:
         result.append(b"")
     s = b".".join(result)
@@ -872,6 +892,8 @@ def decode(
             result.append(u)
         else:
             raise IDNAError("Empty label", code="empty_label")
+    if not display:
+        _check_bidi_domain(result)
     if trailing_dot:
         result.append("")
     return ".".join(result)

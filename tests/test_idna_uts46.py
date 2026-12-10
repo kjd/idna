@@ -43,6 +43,26 @@ class UTS46Tests(unittest.TestCase):
         self.assertRaises(idna.IDNAError, idna.decode, 'xn--0ca24w', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, 'xn--0ca24w', strict=True)
 
+    def test_uts46_118(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0à.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0à.א', strict=True)
+
+    def test_uts46_119(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0à.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0à.א', strict=True)
+
+    def test_uts46_120(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0À.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0À.א', strict=True)
+
+    def test_uts46_121(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0À.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0À.א', strict=True)
+
+    def test_uts46_122(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'xn--0-sfa.xn--4db', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'xn--0-sfa.xn--4db', strict=True)
+
     def test_uts46_123(self):
         self.assertEqual(idna.decode('à.א̈', uts46=True, strict=True), 'à.א̈')
         self.assertEqual(idna.encode('à.א̈', uts46=True, strict=True), b'xn--0ca.xn--ssa73l')
@@ -110,6 +130,26 @@ class UTS46Tests(unittest.TestCase):
     def test_uts46_139(self):
         self.assertRaises(idna.IDNAError, idna.decode, 'xn--0ca.xn--0-zhc74b', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, 'xn--0ca.xn--0-zhc74b', strict=True)
+
+    def test_uts46_140(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'àˇ.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'àˇ.א', strict=True)
+
+    def test_uts46_141(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'àˇ.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'àˇ.א', strict=True)
+
+    def test_uts46_142(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'Àˇ.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'Àˇ.א', strict=True)
+
+    def test_uts46_143(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'Àˇ.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'Àˇ.א', strict=True)
+
+    def test_uts46_144(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'xn--0ca88g.xn--4db', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'xn--0ca88g.xn--4db', strict=True)
 
     def test_uts46_145(self):
         self.assertEqual(idna.decode('à̈.א', uts46=True, strict=True), 'à̈.א')
@@ -1295,6 +1335,22 @@ class UTS46Tests(unittest.TestCase):
         self.assertEqual(idna.decode('0A', uts46=True, strict=True), '0a')
         self.assertEqual(idna.encode('0A', uts46=True, strict=True), b'0a')
 
+    def test_uts46_451(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0A.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0A.א', strict=True)
+
+    def test_uts46_452(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0a.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0a.א', strict=True)
+
+    def test_uts46_453(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '0a.xn--4db', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '0a.xn--4db', strict=True)
+
+    def test_uts46_454(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'c.xn--0-eha.xn--4db', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'c.xn--0-eha.xn--4db', strict=True)
+
     def test_uts46_455(self):
         self.assertRaises(idna.IDNAError, idna.decode, 'b-.א', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, 'b-.א', strict=True)
@@ -1810,6 +1866,30 @@ class UTS46Tests(unittest.TestCase):
     def test_uts46_586(self):
         self.assertEqual(idna.decode('123456789012345678901234567890123456789012345678901234567890123.1234567890Ä1234567890123456789012345678901234567890123456.123456789012345678901234567890123456789012345678901234567890123.123456789012345678901234567890123456789012345678901234567890b', uts46=True, strict=True), '123456789012345678901234567890123456789012345678901234567890123.1234567890ä1234567890123456789012345678901234567890123456.123456789012345678901234567890123456789012345678901234567890123.123456789012345678901234567890123456789012345678901234567890b')
         self.assertRaises(idna.IDNAError, idna.encode, '123456789012345678901234567890123456789012345678901234567890123.1234567890Ä1234567890123456789012345678901234567890123456.123456789012345678901234567890123456789012345678901234567890123.123456789012345678901234567890123456789012345678901234567890b', strict=True)
+
+    def test_uts46_587(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'c.0ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'c.0ü.א', strict=True)
+
+    def test_uts46_588(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'c.0ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'c.0ü.א', strict=True)
+
+    def test_uts46_589(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'C.0Ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'C.0Ü.א', strict=True)
+
+    def test_uts46_590(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'C.0Ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'C.0Ü.א', strict=True)
+
+    def test_uts46_591(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'C.0ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'C.0ü.א', strict=True)
+
+    def test_uts46_592(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'C.0ü.א', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'C.0ü.א', strict=True)
 
     def test_uts46_593(self):
         self.assertRaises(idna.IDNAError, idna.decode, '⒕∝ٟ\U00093926．-󠄯', strict=True)
@@ -10551,6 +10631,22 @@ class UTS46Tests(unittest.TestCase):
         self.assertRaises(idna.IDNAError, idna.decode, 'xn--8lb.xn--1ib31ily45b', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, 'xn--8lb.xn--1ib31ily45b', strict=True)
 
+    def test_uts46_2786(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'ڶ۟。₇꠆', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'ڶ۟。₇꠆', strict=True)
+
+    def test_uts46_2787(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'ڶ۟。7꠆', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'ڶ۟。7꠆', strict=True)
+
+    def test_uts46_2788(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'xn--pkb6f.xn--7-x93e', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'xn--pkb6f.xn--7-x93e', strict=True)
+
+    def test_uts46_2789(self):
+        self.assertRaises(idna.IDNAError, idna.decode, 'ڶ۟.7꠆', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, 'ڶ۟.7꠆', strict=True)
+
     def test_uts46_2790(self):
         self.assertRaises(idna.IDNAError, idna.decode, 'Ⴣ𐹻.\u200c𝪣≮\U000e0a49', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, 'Ⴣ𐹻.\u200c𝪣≮\U000e0a49', strict=True)
@@ -18394,6 +18490,18 @@ class UTS46Tests(unittest.TestCase):
     def test_uts46_4767(self):
         self.assertRaises(idna.IDNAError, idna.decode, '⒈걾6.𐱁ې', strict=True)
         self.assertRaises(idna.IDNAError, idna.encode, '⒈걾6.𐱁ې', strict=True)
+
+    def test_uts46_4768(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '1.걾6.𐱁ې', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '1.걾6.𐱁ې', strict=True)
+
+    def test_uts46_4769(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '1.걾6.𐱁ې', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '1.걾6.𐱁ې', strict=True)
+
+    def test_uts46_4770(self):
+        self.assertRaises(idna.IDNAError, idna.decode, '1.xn--6-945e.xn--glb1794k', strict=True)
+        self.assertRaises(idna.IDNAError, idna.encode, '1.xn--6-945e.xn--glb1794k', strict=True)
 
     def test_uts46_4771(self):
         self.assertRaises(idna.IDNAError, idna.decode, 'xn--6-dcps419c.xn--glb1794k', strict=True)
