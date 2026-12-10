@@ -6,6 +6,7 @@
   right-to-left label.
 - Classify A-labels with a leading Punycode delimiter consistently
   on Python 3.16.
+- Improved error handling for certain malformed inputs.
 
 ## 3.21 (2026-12-03)
 

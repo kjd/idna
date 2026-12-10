@@ -596,7 +596,7 @@ def ulabel(label: str | bytes | bytearray) -> str:
             # to decode it (cpython#161090), so check the remainder directly.
             try:
                 label_bytes[1:].decode("punycode")
-            except UnicodeError as err:
+            except (UnicodeError, OverflowError) as err:
                 raise IDNAError("Invalid A-label", code="invalid_alabel") from err
             raise IDNAError("A-label is not the canonical Punycode encoding of its U-label", code="non_canonical_alabel")
     else:
@@ -605,7 +605,7 @@ def ulabel(label: str | bytes | bytearray) -> str:
 
     try:
         label = label_bytes.decode("punycode")
-    except UnicodeError as err:
+    except (UnicodeError, OverflowError) as err:
         raise IDNAError("Invalid A-label", code="invalid_alabel") from err
     # RFC 5891 §5.3: the label is rejected unless re-encoding the decoded
     # form reproduces the (lowercased) input. This catches "fake A-labels"
