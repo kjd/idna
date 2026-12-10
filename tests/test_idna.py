@@ -536,6 +536,12 @@ class IDNATests(unittest.TestCase):
         self.assertRaises(idna.IDNAError, idna.ulabel, b"\xc3\x9f")  # valid UTF-8 for U+00DF, still not ASCII
         self.assertRaises(idna.IDNAError, idna.ulabel, bytearray(b"xn--\xff"))
         self.assertEqual(idna.ulabel(b"xn--e1afmkfd"), "\u043f\u0440\u0438\u043c\u0435\u0440")
+        # Punycode delta too large for the stdlib decoder (issue #299)
+        overflow = "xn-----sc-sabcdefghijklmnopqrstuvwxyz01012345678923456789cii"
+        self.assertRaises(idna.IDNAError, idna.ulabel, overflow)
+        self.assertRaises(idna.IDNAError, idna.decode, overflow)
+        self.assertRaises(idna.IDNAError, overflow.encode("ascii").decode, "idna2008")
+        self.assertRaises(idna.IDNAError, idna.ulabel, "xn---sabcdefghijklmnopqrstuvwxyz01012345678923456789cii")
 
     def test_non_canonical_alabel(self):
         # RFC 5891 §5.3: an A-label must re-encode to itself. "xn---bbk" is
