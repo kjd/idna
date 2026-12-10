@@ -591,6 +591,14 @@ def ulabel(label: str | bytes | bytearray) -> str:
             raise IDNAError("Malformed A-label, no Punycode eligible content found", code="invalid_alabel")
         if label_bytes.endswith(b"-"):
             raise IDNAError("A-label must not end with a hyphen", code="invalid_alabel")
+        if label_bytes.rfind(b"-") == 0:
+            # A leading delimiter is never canonical, and Python 3.16 refuses
+            # to decode it (cpython#161090), so check the remainder directly.
+            try:
+                label_bytes[1:].decode("punycode")
+            except UnicodeError as err:
+                raise IDNAError("Invalid A-label", code="invalid_alabel") from err
+            raise IDNAError("A-label is not the canonical Punycode encoding of its U-label", code="non_canonical_alabel")
     else:
         check_label(label_bytes)
         return label_bytes.decode("ascii")

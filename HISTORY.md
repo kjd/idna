@@ -4,6 +4,8 @@
 
 - Apply the Bidi Rule to every label of a domain name with a
   right-to-left label.
+- Classify A-labels with a leading Punycode delimiter consistently
+  on Python 3.16.
 
 ## 3.21 (2026-12-03)
 
