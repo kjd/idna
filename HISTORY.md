@@ -1,6 +1,6 @@
 # History
 
-## 3.22 (2026-XX-XX)
+## 3.22 (2026-12-10)
 
 - Apply the Bidi Rule to every label of a domain name with a
   right-to-left label.
