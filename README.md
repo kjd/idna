@@ -101,6 +101,7 @@ xn--e1afmkfd.xn--p1ai
 Mode can be specified with `-e`/`--encode` or `-d`/`--decode`, otherwise
 it will be chosen automatically based on the first input. Multiple
 domains can be supplied either as arguments or through standard input.
+When decoding, the tool writes UTF-8 to pipes and redirected files.
 UTS #46 mapping is applied by default, which lets the tool accept
 inputs that aren't strictly valid IDNA 2008 by normalising them first,
 pass `--strict` to disable UTS #46.

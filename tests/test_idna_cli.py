@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import sys
 import unittest
@@ -276,7 +277,8 @@ class CLIModuleEntryTests(unittest.TestCase):
             [sys.executable, "-m", "idna", "xn--zckzah"],
             check=False,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), "テスト")
@@ -289,7 +291,8 @@ class CLIModuleEntryTests(unittest.TestCase):
             input="xn--e1afmkfd.xn--p1ai\nxn--zckzah\n",
             check=False,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(

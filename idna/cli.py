@@ -6,6 +6,7 @@ Invoked via ``python -m idna``. See :func:`main` for the entry point.
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from itertools import chain
 from typing import IO, TYPE_CHECKING
@@ -123,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     mode = args.mode or ("decode" if _looks_like_alabel(first) else "encode")
+
+    # Redirected output can default to a legacy code page on Windows.
+    if argv is None and mode == "decode" and isinstance(sys.stdout, io.TextIOWrapper) and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
 
     results = [_convert_one(domain, mode, uts46) for domain in chain([first], iterator)]
     return 0 if all(results) else 1
