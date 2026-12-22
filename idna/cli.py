@@ -6,6 +6,7 @@ Invoked via ``python -m idna``. See :func:`main` for the entry point.
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from itertools import chain
 from typing import IO, TYPE_CHECKING
@@ -89,7 +90,7 @@ def _convert_one(domain: str, mode: str, uts46: bool) -> bool:
             print(decode(domain, uts46=uts46))
         else:
             print(encode(domain, uts46=uts46).decode("ascii"))
-    except IDNAError as err:
+    except (IDNAError, UnicodeEncodeError) as err:
         print(f"idna: {mode} failed for {domain!r}: {err}", file=sys.stderr)
         return False
     return True
@@ -128,5 +129,19 @@ def main(argv: list[str] | None = None) -> int:
     return 0 if all(results) else 1
 
 
+def _use_utf8_stdio() -> None:
+    """Use UTF-8 for piped or redirected stdin/stdout, as Python 3.15+ does by default."""
+    for name, encoding in (("stdin", "utf-8-sig"), ("stdout", "utf-8")):
+        stream = getattr(sys, name)
+        if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
+            stream.reconfigure(encoding=encoding)
+
+
+def run() -> int:
+    """Console entry point: :func:`main` with UTF-8 stdin/stdout when not a terminal."""
+    _use_utf8_stdio()
+    return main()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

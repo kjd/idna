@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import sys
 import unittest
@@ -269,6 +270,32 @@ class CLIStdinTests(unittest.TestCase):
         self.assertEqual(out.splitlines(), ["παράδειγμα", "한국"])
 
 
+class CLIStdioEncodingTests(unittest.TestCase):
+    def test_unencodable_output_is_reported_and_batch_continues(self):
+        out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        err = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err), _patched_stdin(None):
+            rc = cli.main(["xn--zckzah", "xn--bcher-kva.de"])
+        out.flush()
+        self.assertEqual(rc, 1)
+        self.assertEqual(out.buffer.getvalue().decode("cp1252").splitlines(), ["bücher.de"])
+        self.assertIn("decode failed for 'xn--zckzah'", err.getvalue())
+
+    def test_use_utf8_stdio_reconfigures_redirected_streams(self):
+        stdin = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with mock.patch.object(sys, "stdin", stdin), mock.patch.object(sys, "stdout", stdout):
+            cli._use_utf8_stdio()
+        self.assertEqual(stdin.encoding, "utf-8-sig")
+        self.assertEqual(stdout.encoding, "utf-8")
+
+    def test_use_utf8_stdio_leaves_terminals_alone(self):
+        stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with mock.patch.object(sys, "stdout", stdout), mock.patch.object(stdout, "isatty", return_value=True):
+            cli._use_utf8_stdio()
+        self.assertEqual(stdout.encoding, "cp1252")
+
+
 class CLIModuleEntryTests(unittest.TestCase):
     def test_python_dash_m_idna_runs_cli(self):
         # End-to-end: spawn ``python -m idna`` and check the round trip.
@@ -276,7 +303,7 @@ class CLIModuleEntryTests(unittest.TestCase):
             [sys.executable, "-m", "idna", "xn--zckzah"],
             check=False,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), "テスト")
@@ -289,7 +316,7 @@ class CLIModuleEntryTests(unittest.TestCase):
             input="xn--e1afmkfd.xn--p1ai\nxn--zckzah\n",
             check=False,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(
@@ -297,6 +324,30 @@ class CLIModuleEntryTests(unittest.TestCase):
             ["пример.рф", "テスト"],
         )
         self.assertEqual(result.stderr, "")
+
+    def test_python_dash_m_idna_writes_utf8_under_legacy_code_page(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "idna", "xn--zckzah", "xn--bcher-kva.de"],
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines(), ["テスト", "bücher.de"])
+
+    def test_python_dash_m_idna_reads_utf8_under_legacy_code_page(self):
+        # Read as cp1252, "straße" would silently encode to the wrong A-label.
+        result = subprocess.run(
+            [sys.executable, "-m", "idna", "--strict"],
+            input="\ufeffstraße.de\n",
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.strip(), "xn--strae-oqa.de")
 
     def test_python_dash_m_idna_reports_errors(self):
         result = subprocess.run(
