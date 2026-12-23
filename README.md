@@ -101,6 +101,9 @@ xn--e1afmkfd.xn--p1ai
 Mode can be specified with `-e`/`--encode` or `-d`/`--decode`, otherwise
 it will be chosen automatically based on the first input. Multiple
 domains can be supplied either as arguments or through standard input.
+Pipes and redirected files use UTF-8 for both input and output by default.
+Set `PYTHONIOENCODING` to use a different encoding, such as `cp1252`.
+Terminal streams retain their original encoding.
 UTS #46 mapping is applied by default, which lets the tool accept
 inputs that aren't strictly valid IDNA 2008 by normalising them first,
 pass `--strict` to disable UTS #46.
