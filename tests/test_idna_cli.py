@@ -278,7 +278,7 @@ class CLIModuleEntryTests(unittest.TestCase):
             check=False,
             capture_output=True,
             encoding="utf-8",
-            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), "テスト")
@@ -292,7 +292,7 @@ class CLIModuleEntryTests(unittest.TestCase):
             check=False,
             capture_output=True,
             encoding="utf-8",
-            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(
@@ -300,6 +300,45 @@ class CLIModuleEntryTests(unittest.TestCase):
             ["пример.рф", "テスト"],
         )
         self.assertEqual(result.stderr, "")
+
+    def test_cli_round_trip_with_legacy_pipe_defaults(self):
+        def convert(data):
+            stdin = io.TextIOWrapper(io.BytesIO(data), encoding="cp1252")
+            stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+            with mock.patch.object(sys, "stdin", stdin), redirect_stdout(stdout), mock.patch.object(sys, "argv", ["idna"]):
+                self.assertEqual(cli._cli(), 0)
+            stdout.flush()
+            return stdout.buffer.getvalue()
+
+        with mock.patch.dict(os.environ, {"PYTHONIOENCODING": ""}):
+            decoded = convert(b"xn--bcher-kva.de\nxn--zckzah\n")
+            self.assertEqual(decoded.decode("utf-8").splitlines(), ["bücher.de", "テスト"])
+            self.assertEqual(convert(decoded).splitlines(), [b"xn--bcher-kva.de", b"xn--zckzah"])
+
+    def test_cli_honors_explicit_pipe_encoding(self):
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+        command = [sys.executable, "-m", "idna"]
+        decoded = subprocess.check_output([*command, "xn--bcher-kva.de"], env=env)
+        self.assertEqual(decoded.strip(), "bücher.de".encode("cp1252"))
+        self.assertEqual(subprocess.check_output(command, input=decoded, env=env).strip(), b"xn--bcher-kva.de")
+
+    def test_cli_reports_unrepresentable_output(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "idna", "xn--zckzah"],
+            capture_output=True,
+            env={**os.environ, "PYTHONIOENCODING": "ascii"},
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b"idna:", result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_main_keeps_callers_encoding(self):
+        stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with redirect_stdout(stdout), mock.patch.object(sys, "argv", ["idna", "xn--bcher-kva.de"]):
+            self.assertEqual(cli.main(), 0)
+            self.assertEqual(cli.main(["xn--bcher-kva.de"]), 0)
+        self.assertEqual(stdout.encoding, "cp1252")
 
     def test_python_dash_m_idna_reports_errors(self):
         result = subprocess.run(

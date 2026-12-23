@@ -1,6 +1,6 @@
 import sys
 
-from .cli import main
+from .cli import _cli
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_cli())

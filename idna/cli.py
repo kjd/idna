@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import sys
 from itertools import chain
 from typing import IO, TYPE_CHECKING
@@ -125,13 +126,23 @@ def main(argv: list[str] | None = None) -> int:
 
     mode = args.mode or ("decode" if _looks_like_alabel(first) else "encode")
 
-    # Redirected output can default to a legacy code page on Windows.
-    if argv is None and mode == "decode" and isinstance(sys.stdout, io.TextIOWrapper) and not sys.stdout.isatty():
-        sys.stdout.reconfigure(encoding="utf-8")
-
     results = [_convert_one(domain, mode, uts46) for domain in chain([first], iterator)]
     return 0 if all(results) else 1
 
 
+def _cli() -> int:
+    """Use the same encoding at both ends of a pipe, only at process startup."""
+    encoding = os.environ.get("PYTHONIOENCODING", "").partition(":")[0]
+    if sys.flags.ignore_environment or not encoding:
+        for stream in (sys.stdin, sys.stdout):
+            if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
+                stream.reconfigure(encoding="utf-8", errors=stream.errors)
+    try:
+        return main()
+    except UnicodeError as err:
+        print(f"idna: {err}", file=sys.stderr)
+        return 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_cli())
