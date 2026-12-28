@@ -526,6 +526,19 @@ class IDNATests(unittest.TestCase):
             idna.encode("a_b", uts46=True)
         self.assertEqual(str(cm.exception), "Codepoint U+005F at position 2 of 'a_b' not allowed")
         self.assertEqual(idna.encode("a\u00adb", uts46=True, std3_rules=True), b"ab")
+        # An STD3 violation in an unchanged run preceding a disallowed
+        # codepoint must still be reported first.
+        for domain, code, cp, position in (
+            ("a_b\x80", "uts46_std3", 0x5F, 2),
+            ("A_b\x80", "uts46_std3", 0x5F, 2),
+            ("a_\u00dfb\ufffd", "uts46_std3", 0x5F, 2),
+            ("\x80_", "uts46_disallowed", 0x80, 1),
+            ("a\x80_", "uts46_disallowed", 0x80, 2),
+        ):
+            with self.subTest(domain=domain):
+                with self.assertRaises(idna.InvalidCodepoint) as cm:
+                    remap(domain, std3_rules=True)
+                self.assertEqual((cm.exception.code, cm.exception.codepoint, cm.exception.position), (code, cp, position))
 
     def test_bytes_input_errors_are_idnaerror(self):
         # bytes given to the label helpers must fail with IDNAError, not leak

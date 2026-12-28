@@ -704,6 +704,8 @@ def uts46_remap(domain: str, std3_rules: bool = True, transitional: bool = False
         elif status == _STATUS_IGNORED:
             replacement = None
         else:
+            if std3_rules and start < pos:
+                _check_std3(domain[start:pos], domain, start)
             raise InvalidCodepoint(
                 f"Codepoint {_unot(code_point)} not allowed at position {pos + 1} in {domain!r}",
                 code="uts46_disallowed",
