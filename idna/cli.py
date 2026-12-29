@@ -83,13 +83,13 @@ def _iter_stdin(stream: IO[str]) -> Iterable[str]:
             yield stripped
 
 
-def _convert_one(domain: str, mode: str, uts46: bool) -> bool:
+def _convert_one(domain: str, mode: str, uts46: bool, strict: bool) -> bool:
     """Convert ``domain`` and write the result; return ``False`` on failure."""
     try:
         if mode == "decode":
-            print(decode(domain, uts46=uts46))
+            print(decode(domain, strict=strict, uts46=uts46))
         else:
-            print(encode(domain, uts46=uts46).decode("ascii"))
+            print(encode(domain, strict=strict, uts46=uts46).decode("ascii"))
     except (IDNAError, UnicodeEncodeError) as err:
         print(f"idna: {mode} failed for {domain!r}: {err}", file=sys.stderr)
         return False
@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
 
     mode = args.mode or ("decode" if _looks_like_alabel(first) else "encode")
 
-    results = [_convert_one(domain, mode, uts46) for domain in chain([first], iterator)]
+    results = [_convert_one(domain, mode, uts46, args.strict) for domain in chain([first], iterator)]
     return 0 if all(results) else 1
 
 
