@@ -230,6 +230,26 @@ class IDNACodecTests(unittest.TestCase):
         with self.assertRaises(idna.IDNABidiError):
             decoder.decode(b"123", True)
 
+    def testIncrementalFinalResetsState(self):
+        # A successful final call ends the name, so neither its length nor
+        # its Bidi status may count against the next one.
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        decoder = codecs.getincrementaldecoder(CODEC_NAME)()
+        for name in ["a" * 63 + ".com"] * 4 + ["مثال.com", "123.com"]:
+            encoded = idna.encode(name)
+            self.assertEqual(encoder.encode(name, True), encoded)
+            self.assertEqual(encoder.getstate(), 0)
+            self.assertEqual(decoder.decode(encoded, True), name)
+            self.assertEqual(decoder.getstate(), (b"", 0))
+
+        # Likewise when only an empty final call remains.
+        self.assertEqual(encoder.encode("example.com."), b"example.com.")
+        self.assertEqual(encoder.encode("", True), b"")
+        self.assertEqual(encoder.getstate(), 0)
+        self.assertEqual(decoder.decode(b"example.com."), "example.com.")
+        self.assertEqual(decoder.decode(b"", True), "")
+        self.assertEqual(decoder.getstate(), (b"", 0))
+
 
 if __name__ == "__main__":
     unittest.main()
