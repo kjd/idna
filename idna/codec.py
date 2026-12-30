@@ -161,9 +161,18 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
         may_end_with_dot = next_trailing_dot or not final
         if next_emitted > _max_domain_length + may_end_with_dot:
             raise IDNAError("Domain too long", code="domain_too_long")
-        self._emitted = next_emitted
-        self._trailing_dot = next_trailing_dot
-        self._bidi = bidi
+        if final:
+            # The name is complete: clear the per-name accounting so the
+            # encoder can be reused for the next name, as with the stdlib
+            # incremental codecs. A failed final call raises above and
+            # leaves the state intact for a retry.
+            self._emitted = 0
+            self._trailing_dot = False
+            self._bidi = False
+        else:
+            self._emitted = next_emitted
+            self._trailing_dot = next_trailing_dot
+            self._bidi = bidi
         return result_bytes, size
 
 
@@ -206,6 +215,11 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 
         if not data:
+            if final:
+                # Empty final flush after a name that was already emitted:
+                # clear the per-name accounting for the next name.
+                self._consumed = 0
+                self._bidi = False
             return ("", 0)
 
         if not isinstance(data, str):
@@ -234,7 +248,7 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
                     trailing_dot = "."
 
         result = [ulabel(label) for label in labels]
-        count, self._bidi = _bidi_ready(result, self._bidi, final)
+        count, bidi = _bidi_ready(result, self._bidi, final)
         if count < len(labels):
             del labels[count:], result[count:]
             trailing_dot = "." if labels else ""
@@ -246,7 +260,15 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
 
         result_str = ".".join(result) + trailing_dot
         size += len(trailing_dot)
-        self._consumed += size
+        if final:
+            # As in IncrementalEncoder: a successful final call completes
+            # the name, so clear the accounting for the next one. Failures
+            # raise before this point and leave the state intact.
+            self._consumed = 0
+            self._bidi = False
+        else:
+            self._consumed += size
+            self._bidi = bidi
         return (result_str, size)
 
 
