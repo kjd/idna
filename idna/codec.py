@@ -164,6 +164,8 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
         self._emitted = next_emitted
         self._trailing_dot = next_trailing_dot
         self._bidi = bidi
+        if final:
+            self.reset()
         return result_bytes, size
 
 
@@ -206,6 +208,8 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 
         if not data:
+            if final:
+                self.reset()
             return ("", 0)
 
         if not isinstance(data, str):
@@ -247,6 +251,8 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
         result_str = ".".join(result) + trailing_dot
         size += len(trailing_dot)
         self._consumed += size
+        if final:
+            self.reset()
         return (result_str, size)
 
 
