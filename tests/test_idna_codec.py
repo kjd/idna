@@ -230,6 +230,44 @@ class IDNACodecTests(unittest.TestCase):
         with self.assertRaises(idna.IDNABidiError):
             decoder.decode(b"123", True)
 
+    def testIncrementalFinalResetsState(self):
+        # A successful final=True call completes the name: the length and
+        # Bidi accounting must not leak into the next name encoded or
+        # decoded with the same incremental codec.
+        rtl = "مثال"
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        for _ in range(4):
+            self.assertEqual(encoder.encode("a" * 63 + ".com", True), b"a" * 63 + b".com")
+            self.assertEqual(encoder.getstate(), 0)
+        self.assertEqual(encoder.encode(rtl + ".example", True), b"xn--mgbh0fb.example")
+        self.assertEqual(encoder.encode("123.example", True), b"123.example")
+
+        decoder = codecs.getincrementaldecoder(CODEC_NAME)()
+        for _ in range(4):
+            self.assertEqual(decoder.decode(b"a" * 63 + b".com", True), "a" * 63 + ".com")
+            self.assertEqual(decoder.getstate(), (b"", 0))
+        self.assertEqual(decoder.decode(b"xn--mgbh0fb.example", True), rtl + ".example")
+        self.assertEqual(decoder.decode(b"123.example", True), "123.example")
+
+        # The same applies when the name was already emitted before an
+        # empty final flush.
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        self.assertEqual(encoder.encode("example.com."), b"example.com.")
+        self.assertEqual(encoder.encode("", True), b"")
+        self.assertEqual(encoder.getstate(), 0)
+        decoder = codecs.getincrementaldecoder(CODEC_NAME)()
+        self.assertEqual(decoder.decode(b"example.com."), "example.com.")
+        self.assertEqual(decoder.decode(b"", True), "")
+        self.assertEqual(decoder.getstate(), (b"", 0))
+
+        # A failed final call keeps the state, so the name can be retried.
+        encoder = codecs.getincrementalencoder(CODEC_NAME)()
+        self.assertEqual(encoder.encode("a." * 126 + "a"), b"a." * 126)
+        with self.assertRaises(idna.IDNAError):
+            encoder.encode("b", True)
+        self.assertEqual(encoder.encode("", True), b"a")
+        self.assertEqual(encoder.getstate(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
