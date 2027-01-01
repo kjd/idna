@@ -131,10 +131,11 @@ def main(argv: list[str] | None = None) -> int:
 
 def _use_utf8_stdio() -> None:
     """Use UTF-8 for piped or redirected stdin/stdout, as Python 3.15+ does by default."""
-    for name, encoding in (("stdin", "utf-8-sig"), ("stdout", "utf-8")):
+    # Undecodable input becomes lone surrogates, which are rejected line by line.
+    for name, encoding, errors in (("stdin", "utf-8-sig", "surrogateescape"), ("stdout", "utf-8", "strict")):
         stream = getattr(sys, name)
         if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
-            stream.reconfigure(encoding=encoding)
+            stream.reconfigure(encoding=encoding, errors=errors)
 
 
 def run() -> int:

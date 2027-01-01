@@ -349,6 +349,25 @@ class CLIModuleEntryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), "xn--strae-oqa.de")
 
+    def test_python_dash_m_idna_reports_non_utf8_line_and_continues(self):
+        for args, good, expected in (
+            ([], "bücher.de", b"xn--bcher-kva.de"),
+            (["--strict"], "bücher.de", b"xn--bcher-kva.de"),
+            (["-d"], "xn--bcher-kva.de", "bücher.de".encode()),
+        ):
+            with self.subTest(args=args):
+                line = good.encode()
+                result = subprocess.run(
+                    [sys.executable, "-m", "idna", *args],
+                    input=line + b"\ncaf\xe9.example\n" + line + b"\n",
+                    check=False,
+                    capture_output=True,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout.splitlines(), [expected, expected])
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+                self.assertIn(rb"code failed for 'caf\udce9.example'", result.stderr)
+
     def test_python_dash_m_idna_reports_errors(self):
         result = subprocess.run(
             [sys.executable, "-m", "idna", "foo_bar"],
