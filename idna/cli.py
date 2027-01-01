@@ -119,14 +119,24 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("a domain argument is required when stdin is a terminal")
 
     iterator = iter(domains)
-    first = next(iterator, None)
-    if first is None:
-        return 0
+    try:
+        first = next(iterator, None)
+        if first is None:
+            return 0
 
-    mode = args.mode or ("decode" if _looks_like_alabel(first) else "encode")
+        mode = args.mode or ("decode" if _looks_like_alabel(first) else "encode")
 
-    results = [_convert_one(domain, mode, uts46) for domain in chain([first], iterator)]
-    return 0 if all(results) else 1
+        success = True
+        for domain in chain([first], iterator):
+            if not _convert_one(domain, mode, uts46):
+                success = False
+    except UnicodeDecodeError as err:
+        # Piped stdin is reconfigured to UTF-8 in run(); a domain list in
+        # another encoding should be reported, not raise a traceback.
+        print(f"idna: failed to decode stdin as UTF-8: {err}", file=sys.stderr)
+        return 1
+
+    return 0 if success else 1
 
 
 def _use_utf8_stdio() -> None:

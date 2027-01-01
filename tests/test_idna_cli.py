@@ -264,6 +264,18 @@ class CLIStdinTests(unittest.TestCase):
         )
         self.assertIn("encode failed for 'foo_bar'", err)
 
+    def test_invalid_utf8_stdin_is_reported_without_traceback(self):
+        # A piped domain list in a non-UTF-8 encoding (e.g. Latin-1) must
+        # produce a clean error and exit code 1, not a UnicodeDecodeError.
+        stream = io.TextIOWrapper(io.BytesIO(b"caf\xe9.example\n"), encoding="utf-8-sig")
+        out = io.StringIO()
+        err = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err), mock.patch.object(sys, "stdin", stream):
+            rc = cli.main([])
+        self.assertEqual(rc, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("failed to decode stdin as UTF-8", err.getvalue())
+
     def test_decode_flag_applies_to_every_stdin_line(self):
         rc, out, _ = run_cli("-d", stdin="xn--hxajbheg2az3al\nxn--3e0b707e\n")
         self.assertEqual(rc, 0)
