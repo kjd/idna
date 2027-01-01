@@ -23,7 +23,7 @@ import codecs
 import sys
 from itertools import pairwise
 
-import atheris  # ty: ignore[unresolved-import]
+import atheris  # ty: ignore[import-not-found]
 
 with atheris.instrument_imports():
     import idna

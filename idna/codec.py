@@ -53,7 +53,7 @@ class Codec(codecs.Codec):
     raises :exc:`~idna.IDNAError`.
     """
 
-    def encode(self, data: str, errors: str = "strict") -> tuple[bytes, int]:  # ty: ignore[invalid-method-override]
+    def encode(self, data: str, errors: str = "strict") -> tuple[bytes, int]:  # ty: ignore[lost-keyword-for-regular-parameter]
         if errors != "strict":
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 
@@ -62,7 +62,7 @@ class Codec(codecs.Codec):
 
         return encode(data), len(data)
 
-    def decode(self, data: bytes, errors: str = "strict") -> tuple[str, int]:  # ty: ignore[invalid-method-override]
+    def decode(self, data: bytes, errors: str = "strict") -> tuple[str, int]:  # type: ignore[override]  # ty: ignore[incompatible-method-override]
         if errors != "strict":
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 
@@ -115,7 +115,7 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
         else:
             self.reset()
 
-    def _buffer_encode(self, data: str, errors: str, final: bool) -> tuple[bytes, int]:  # ty: ignore[invalid-method-override]
+    def _buffer_encode(self, data: str, errors: str, final: bool) -> tuple[bytes, int]:  # ty: ignore[lost-keyword-for-regular-parameter]
         if errors != "strict":
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 
@@ -203,7 +203,7 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
         self.buffer, packed = state
         self._consumed, self._bidi = packed >> 1, bool(packed & 1)
 
-    def _buffer_decode(self, data: Any, errors: str, final: bool) -> tuple[str, int]:  # ty: ignore[invalid-method-override]
+    def _buffer_decode(self, data: Any, errors: str, final: bool) -> tuple[str, int]:  # ty: ignore[lost-keyword-for-regular-parameter]
         if errors != "strict":
             raise IDNAError(f'Unsupported error handling "{errors}"', code="unsupported_errors")
 

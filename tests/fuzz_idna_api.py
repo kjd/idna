@@ -21,7 +21,7 @@ smoke-tests this harness in the ordinary test suite without atheris.
 import sys
 import unicodedata
 
-import atheris  # ty: ignore[unresolved-import]
+import atheris  # ty: ignore[import-not-found]
 
 with atheris.instrument_imports():
     import idna
