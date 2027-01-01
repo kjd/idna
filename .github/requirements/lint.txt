@@ -143,7 +143,7 @@ hypothesis==6.177.1 \
     --hash=sha256:f64163488f3b99ab0d636f246a64567d99cc044d8dd9d95b20ef2215c0847cfc \
     --hash=sha256:f9c51c4207c42e8b84ec58ed856f73ce92d109daadee57586f07f818c4b561b6 \
     --hash=sha256:fe3e5eb14c10b55ee2a81deb277703df570352cabdc61aed8558a7493fc3874e
-    # via -r lint.in
+    # via -r .github/requirements/lint.in
 librt==0.17.0 \
     --hash=sha256:0025ba147ad6b9fce960fd1cdbd6874fc2b6b2b423deeee16e1ed4319b490bde \
     --hash=sha256:002d5eecaa87785f768d8149827a433829c81b94739925b7d56212a791dc912f \
@@ -322,7 +322,7 @@ mypy==2.5.0 \
     --hash=sha256:f7ec6245a9ee03908fd4d90a2d497dc28c40ba21cbe8f5051aacc8c8aafd3f74 \
     --hash=sha256:fe22c1860dcdc573f5165d8cedd8fc2dea7f10a2a0d0d990f256d568316b1bbb \
     --hash=sha256:fe61ae93be7742cb0c973a7120564d4b643a61b2f281c0a623a9f3127083c03d
-    # via -r lint.in
+    # via -r .github/requirements/lint.in
 mypy-extensions==1.2.0 \
     --hash=sha256:993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768 \
     --hash=sha256:c6e275a07f1c2fc096b62940452d0eaa3f3af7de45d704787866240a7c6d5a51
@@ -352,7 +352,7 @@ ruff==0.17.8 \
     --hash=sha256:c868910abb6414d441e2fd2107c26ab535f54989c9801db3779b15a4a35f92df \
     --hash=sha256:e38042321446dd24bd5204cab6aac498f01565ee4710d84c0ffaa1bc092a8a24 \
     --hash=sha256:fa99ad7d33d49ef792889959f9916ca37cf4ad87f5b796a36ab0dbd3c31c1e40
-    # via -r lint.in
+    # via -r .github/requirements/lint.in
 sortedcontainers==2.4.0 \
     --hash=sha256:25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88 \
     --hash=sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0
@@ -376,7 +376,7 @@ ty==1.5.0 \
     --hash=sha256:d6e1cb1638b251f669336d674e09a40f59926c072c255264cd9f6b281a392ebb \
     --hash=sha256:e4b5677666412f3c5b87be967dac91bbd8dfdbe6321738b9d215b8681d556165 \
     --hash=sha256:f0d81d10f852c4c4436846d66de67469e1694713dc815d3219bdda69bc226c58
-    # via -r lint.in
+    # via -r .github/requirements/lint.in
 typing-extensions==4.15.0 \
     --hash=sha256:0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466 \
     --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
