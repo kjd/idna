@@ -380,5 +380,27 @@ class CLIModuleEntryTests(unittest.TestCase):
         self.assertIn("encode failed", result.stderr)
 
 
+class CLIBrokenPipeTests(unittest.TestCase):
+    def test_closed_stdout_pipe_exits_without_traceback(self):
+        class BrokenStdout(io.StringIO):
+            def write(self, s):
+                raise BrokenPipeError
+
+            def isatty(self):
+                return False
+
+            def fileno(self):
+                return 1
+
+        with (
+            mock.patch.object(sys, "argv", ["idna", "example.com"]),
+            mock.patch.object(sys, "stdout", BrokenStdout()),
+            mock.patch.object(cli.os, "dup2") as dup2,
+        ):
+            rc = cli.run()
+        self.assertEqual(rc, 1)
+        dup2.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
