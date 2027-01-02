@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import sys
 from itertools import chain
 from typing import IO, TYPE_CHECKING
@@ -141,7 +142,19 @@ def _use_utf8_stdio() -> None:
 def run() -> int:
     """Console entry point: :func:`main` with UTF-8 stdin/stdout when not a terminal."""
     _use_utf8_stdio()
-    return main()
+    try:
+        return main()
+    except BrokenPipeError:
+        # The reader closed the pipe (e.g. ``idna ... | head``); redirect
+        # any buffered output to devnull so the interpreter shutdown
+        # flush does not raise again, and exit without a traceback.
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+            os.close(devnull)
+        except (AttributeError, OSError, ValueError):
+            pass
+        return 1
 
 
 if __name__ == "__main__":
